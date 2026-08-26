@@ -71,7 +71,7 @@ splitease/
   that would mean linking `members` rows to `users` rows and adding an
   invite flow — a good "v2" feature to add once the core works.
 
-## Known limitations (be upfront about these if asked in an interview)
+## Known limitations 
 - Only the group's creator can see/edit it — no shared multi-user access yet.
 - No password reset flow.
 - SQLite is great for a single-file demo/portfolio project but you'd swap to
