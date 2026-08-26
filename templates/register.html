@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-emoji">🎉</div>
+        <h1>Join SplitEase</h1>
+        <p class="auth-sub">Never chase a friend for gas money again.</p>
+
+        <form action="{{ url_for('register') }}" method="post" class="auth-form">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="new-password" required>
+
+            <label for="confirmation">Confirm password</label>
+            <input type="password" id="confirmation" name="confirmation" autocomplete="new-password" required>
+
+            <button type="submit" class="btn-solid btn-full">Create account</button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Your groups</h1>
+    <button class="btn-solid" onclick="document.getElementById('new-group-modal').classList.add('open')">
+        + New group
+    </button>
+</div>
+
+{% if groups|length == 0 %}
+    <div class="empty-state">
+        <div class="empty-emoji">🧳</div>
+        <h2>No groups yet</h2>
+        <p>Create one for your next trip, apartment, or dinner split.</p>
+    </div>
+{% else %}
+    <div class="grid">
+        {% for grp in groups %}
+        <a href="{{ url_for('group_detail', group_id=grp['id']) }}" class="card group-card">
+            <div class="group-card-emoji">{{ grp['emoji'] }}</div>
+            <h3>{{ grp['name'] }}</h3>
+            <p class="group-card-total">{{ grp['total']|usd }} total spent</p>
+        </a>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- New Group Modal -->
+<div id="new-group-modal" class="modal-backdrop">
+    <div class="modal">
+        <h2>Create a new group</h2>
+        <form action="{{ url_for('create_group') }}" method="post">
+            <label for="name">Group name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Bali Trip 2026" autofocus required>
+
+            <label>Pick a vibe</label>
+            <div class="emoji-picker">
+                {% for e in emojis %}
+                <label class="emoji-option">
+                    <input type="radio" name="emoji" value="{{ e }}" {% if loop.first %}checked{% endif %}>
+                    <span>{{ e }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-ghost" onclick="document.getElementById('new-group-modal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="btn-solid">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

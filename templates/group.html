@@ -1,0 +1,137 @@
+{% extends "layout.html" %}
+{% block title %}{{ group['name'] }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('dashboard') }}" class="back-link">&larr; All groups</a>
+        <h1>{{ group['emoji'] }} {{ group['name'] }}</h1>
+    </div>
+    <form action="{{ url_for('delete_group', group_id=group['id']) }}" method="post"
+          onsubmit="return confirm('Delete this whole group? This can\'t be undone.');">
+        <button type="submit" class="btn-danger-ghost">Delete group</button>
+    </form>
+</div>
+
+<div class="two-col">
+    <!-- LEFT: Members + Add Expense -->
+    <div class="col">
+        <div class="card panel">
+            <h3>People</h3>
+            {% if members|length == 0 %}
+                <p class="muted">Add everyone who's splitting costs.</p>
+            {% else %}
+                <div class="chip-list">
+                    {% for m in members %}
+                        <span class="chip">{{ m['name'] }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <form action="{{ url_for('add_member', group_id=group['id']) }}" method="post" class="inline-form">
+                <input type="text" name="name" placeholder="Names (comma separated)" required>
+                <button type="submit" class="btn-solid-sm">Add</button>
+            </form>
+        </div>
+
+        <div class="card panel">
+            <h3>Add an expense</h3>
+            {% if members|length < 2 %}
+                <p class="muted">Add at least 2 people before logging an expense.</p>
+            {% else %}
+            <form action="{{ url_for('add_expense', group_id=group['id']) }}" method="post" class="stack-form">
+                <label for="description">What was it for?</label>
+                <input type="text" id="description" name="description" placeholder="e.g. Dinner at the beach" required>
+
+                <label for="amount">Amount</label>
+                <input type="number" id="amount" name="amount" step="0.01" min="0.01" placeholder="0.00" required>
+
+                <label for="paid_by">Who paid?</label>
+                <select id="paid_by" name="paid_by" required>
+                    {% for m in members %}
+                        <option value="{{ m['id'] }}">{{ m['name'] }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Split between</label>
+                <div class="checkbox-list">
+                    {% for m in members %}
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="split_with" value="{{ m['id'] }}" checked>
+                        {{ m['name'] }}
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn-solid btn-full">Add expense</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RIGHT: Balances + Settle up + Expense list -->
+    <div class="col">
+        <div class="card panel">
+            <h3>Balances</h3>
+            {% if balances|length == 0 %}
+                <p class="muted">No expenses yet.</p>
+            {% else %}
+                <div class="balance-list">
+                    {% for b in balances %}
+                        <div class="balance-row">
+                            <span>{{ b['name'] }}</span>
+                            {% if b['balance'] > 0 %}
+                                <span class="badge badge-positive">is owed {{ b['balance']|usd }}</span>
+                            {% elif b['balance'] < 0 %}
+                                <span class="badge badge-negative">owes {{ (-b['balance'])|usd }}</span>
+                            {% else %}
+                                <span class="badge badge-neutral">settled up</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if transactions|length > 0 %}
+        <div class="card panel highlight-panel">
+            <h3>💡 Settle up (fewest transfers)</h3>
+            <div class="transaction-list">
+                {% for debtor, creditor, amount in transactions %}
+                    <div class="transaction-row">
+                        <span class="tx-debtor">{{ debtor }}</span>
+                        <span class="tx-arrow">→</span>
+                        <span class="tx-creditor">{{ creditor }}</span>
+                        <span class="tx-amount">{{ amount|usd }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card panel">
+            <h3>Expense history</h3>
+            {% if expenses|length == 0 %}
+                <p class="muted">Nothing logged yet.</p>
+            {% else %}
+                <div class="expense-list">
+                    {% for e in expenses %}
+                    <div class="expense-row">
+                        <div>
+                            <div class="expense-desc">{{ e['description'] }}</div>
+                            <div class="expense-meta">paid by {{ e['payer_name'] }}</div>
+                        </div>
+                        <div class="expense-right">
+                            <span class="expense-amount">{{ e['amount']|usd }}</span>
+                            <form action="{{ url_for('delete_expense', group_id=group['id'], expense_id=e['id']) }}" method="post">
+                                <button type="submit" class="btn-icon" title="Delete">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

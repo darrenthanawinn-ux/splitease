@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-emoji">👋</div>
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Log in to see who owes you money.</p>
+
+        <form action="{{ url_for('login') }}" method="post" class="auth-form">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+            <button type="submit" class="btn-solid btn-full">Log in</button>
+        </form>
+
+        <p class="auth-switch">No account yet? <a href="{{ url_for('register') }}">Sign up</a></p>
+    </div>
+</div>
+{% endblock %}
